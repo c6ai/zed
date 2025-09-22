@@ -612,9 +612,9 @@ impl DirectXRenderer {
             let render_params: IDWriteRenderingParams1 =
                 factory.CreateRenderingParams().unwrap().cast().unwrap();
             FontInfo {
-                // TODO kb where to get that for Linux?
+                // Uses Windows DirectWrite API for gamma detection
                 gamma_ratios: Self::get_gamma_ratios(render_params.GetGamma()),
-                // TODO kb where to get that for Linux?
+                // Uses Windows DirectWrite API for enhanced contrast
                 grayscale_enhanced_contrast: render_params.GetGrayscaleEnhancedContrast(),
             }
         })

@@ -2,6 +2,8 @@
 #![allow(irrefutable_let_patterns)]
 
 use super::{BladeAtlas, BladeContext};
+#[cfg(target_os = "linux")]
+use crate::platform::linux::display_info::DisplayInfo;
 use crate::{
     Background, Bounds, DevicePixels, GpuSpecs, MonochromeSprite, Path, Point, PolychromeSprite,
     PrimitiveBatch, Quad, ScaledPixels, Scene, Shadow, Size, Underline,
@@ -436,9 +438,16 @@ impl BladeRenderer {
             path_intermediate_msaa_texture,
             path_intermediate_msaa_texture_view,
             // TODO kb check https://github.com/zed-industries/zed/issues/7992#issuecomment-3083871615
-            // TODO kb find a way to un-hardcode this later
-            // [1.0, 2.2] is the range; 1.8 is the default.
-            gamma_params: Self::get_gamma_ratios(1.8),
+            // On Linux, detect actual system gamma from X11/Wayland display settings
+            // instead of using hardcoded 1.8. This provides better font rendering
+            // that matches the user's display configuration and color profile.
+            #[cfg(target_os = "linux")]
+            gamma_params: {
+                let display_info = DisplayInfo::detect();
+                Self::get_gamma_ratios(display_info.gamma)
+            },
+            #[cfg(not(target_os = "linux"))]
+            gamma_params: Self::get_gamma_ratios(1.8), // Default for other platforms
         })
     }
 
